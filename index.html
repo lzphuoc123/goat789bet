@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tài Xỉu 2026 - Jackpot Edition</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; user-select:none; }
+    body { min-height:100vh; display:flex; justify-content:center; align-items:center; overflow:hidden; background:radial-gradient(circle at top,#ffcf66 0%,#6f001f 35%,#2d0012 100%); color:white; -webkit-font-smoothing: antialiased; }
+    .viewport-scaler { display: flex; align-items: stretch; justify-content: center; gap: 15px; width: 1100px; height: 420px; transform: scale(0.9); transform-origin: center; will-change: transform; }
+    .game-frame { position: relative; flex: 2.2; background: rgba(0, 0, 0, 0.85); border: 2px solid rgba(255, 215, 0, 0.4); border-radius: 60px; padding: 15px 25px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; backdrop-filter: blur(15px); box-shadow: 0 10px 50px rgba(0,0,0,0.8); }
+    .chat-panel { flex: 0.8; background: rgba(0, 0, 0, 0.9); border: 2px solid rgba(255, 215, 0, 0.3); border-radius: 40px; display: flex; flex-direction: column; }
+    .coin-in-frame { position: absolute; top: 15px; left: 35px; background: rgba(255,215,0,0.15); border: 1px solid #ffd700; padding: 5px 15px; border-radius: 20px; color: #ffd700; font-weight: bold; z-index: 10; }
+    .win-status-frame { position: absolute; top: 15px; right: 35px; background: rgba(0,255,144,0.1); border: 1px solid #00ff90; padding: 5px 15px; border-radius: 20px; color: #00ff90; font-weight: bold; z-index: 10; min-width: 120px; text-align: center; }
+    .jackpot-wrap { text-align: center; background: rgba(255,255,255,0.05); padding: 5px 40px; border-radius: 0 0 30px 30px; border: 1.5px solid gold; border-top: none; margin-top: -15px; }
+    .jackpot-value { font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 0 10px gold; }
+    .board-row { display: flex; align-items: center; justify-content: space-around; width: 100%; flex: 1; }
+    .label { font-size: 90px; font-weight:900; background:linear-gradient(to bottom, #fff, #ffd700); -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter: drop-shadow(0 0 10px rgba(0,0,0,0.8)); cursor: pointer; }
+    .label-win-flash { animation: blink 0.4s infinite alternate; }
+    @keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+    .bet-info { background: rgba(0,0,0,0.6); padding: 8px 15px; border-radius: 15px; border: 1px solid rgba(255,215,0,0.4); text-align: center; min-width: 165px; position: relative; }
+    .total-bet-val { color: gold; font-weight: bold; font-size: 16px; }
+    .player-count { font-size: 10px; color: #aaa; margin-bottom: 2px; }
+    .center-area { position:relative; width:200px; height:200px; display:flex; align-items:center; justify-content:center; }
+    .dice-container { z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .dice { width:42px; height:42px; background:white; border-radius:8px; position:relative; }
+    .bowl { position:absolute; width:185px; height:185px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #777, #000); border:5px solid #333; z-index:50; cursor:grab; touch-action: none; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 10px 30px rgba(0,0,0,1); transition: opacity 0.5s; backface-visibility: hidden; }
+    .timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; font-weight: 900; color: #fff; z-index: 60; text-shadow: 0 0 20px red; pointer-events: none; }
+    .history-box { display: flex; gap: 6px; background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
+    .stone { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; }
+    .stone-tai { background: #111; color: gold; border: 1.5px solid gold; }
+    .stone-xiu { background: #eee; color: #111; border: 1.5px solid #bbb; }
+    .chip-container { display: flex; gap: 10px; margin-bottom: 10px; }
+    .chip { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; cursor: pointer; color: white; border: 2px solid rgba(255,255,255,0.2); transition: 0.2s; }
+    .chip.active { transform: translateY(-8px); border-color: gold; box-shadow: 0 5px 15px gold; }
+    .c1k { background: #2196f3; } .c10k { background: #4caf50; } .c100k { background: #9c27b0; } .c1m { background: #3f51b5; } .call { background: linear-gradient(to bottom, #ffd700, #ff8c00); color: black; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 15px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-input-area { padding: 12px; display: flex; gap: 5px; }
+    .chat-input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid #444; border-radius: 20px; padding: 8px 15px; color: white; outline: none; }
+    .dice .dot { position: absolute; width: 8px; height: 8px; background: #222; border-radius: 50%; transform: translate(-50%, -50%); }
+    .dice .dot.red { background: #d00; width: 10px; height: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="viewport-scaler">
+    <div class="game-frame">
+        <div class="coin-in-frame">🪙 <span id="coins">300,000</span></div>
+        <div class="win-status-frame"><span id="win-display">Mời đặt!</span></div>
+        <div class="jackpot-wrap">
+            <div style="font-size: 10px; color: gold; font-weight: bold;">HŨ RỒNG</div>
+            <div class="jackpot-value" id="jackpot-value">250,000</div>
+        </div>
+        <div class="board-row">
+            <div style="text-align:center;">
+                <div class="label" id="label-tai" onclick="placeBet('tai')">TÀI</div>
+                <div class="bet-info">
+                    <div class="player-count">👤 <span id="p-tai">0</span></div>
+                    <div class="total-bet-val" id="total-tai">0</div>
+                    <div style="font-size:11px; color:#00ff90;">Bạn: <span id="user-tai">0</span></div>
+                </div>
+            </div>
+            <div class="center-area">
+                <div class="dice-container">
+                    <div style="display:flex; gap: 4px;"><div id="dice1" class="dice"></div><div id="dice2" class="dice"></div></div>
+                    <div id="dice3" class="dice"></div>
+                </div>
+                <div class="bowl" id="bowl"></div>
+                <div id="timer" class="timer">30</div>
+            </div>
+            <div style="text-align:center;">
+                <div class="label" id="label-xiu" onclick="placeBet('xiu')">XỈU</div>
+                <div class="bet-info">
+                    <div class="player-count">👤 <span id="p-xiu">0</span></div>
+                    <div class="total-bet-val" id="total-xiu">0</div>
+                    <div style="font-size:11px; color:#00ff90;">Bạn: <span id="user-xiu">0</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="history-box" id="history-box"></div>
+        <div class="chip-container">
+            <div class="chip c1k" onclick="selectChip(1000, this)">1K</div>
+            <div class="chip c10k" onclick="selectChip(10000, this)">10K</div>
+            <div class="chip c100k" onclick="selectChip(100000, this)">100K</div>
+            <div class="chip c1m" onclick="selectChip(1000000, this)">1M</div>
+            <div class="chip call" onclick="selectChip('all', this)">ALL</div>
+        </div>
+    </div>
+    <div class="chat-panel">
+        <div style="padding:10px; text-align:center; color:gold; font-weight:bold; border-bottom:1px solid #444;">CHAT THẾ GIỚI</div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Nhập tin nhắn..." onkeypress="if(event.keyCode==13) sendUserChat()">
+        </div>
+    </div>
+  </div>
+
+<script>
+    let coins = 300000, jackpot = 250000, timer = 30, selectedValue = 0;
+    let userBets = { tai: 0, xiu: 0 }, botBets = { tai: 0, xiu: 0 };
+    let userLateBets = { tai: 0, xiu: 0 }; 
+    let botPlayers = { tai: 0, xiu: 0 };
+    let isBetting = false, isNanTime = false, nanTimer = 5;
+    let results = [1, 1, 1];
+    let isFirstRound = true;
+
+    const botNames = ["LộcPhát68", "SátThủTX", "ThánhSoiCầu", "KiềuNữ", "ĐạiGiaBạc", "TayChơiLão", "HúpJackpot", "ThầnBài"];
+    const chatData = {
+        betting: ["Cầu 1-1, Xỉu đi anh em", "Tài đi, hũ sắp nổ rồi", "Ai theo tôi không?", "Đã tất tay Tài", "Cầu bệt đẹp quá", "Xỉu chắc khỏi nặn"],
+        result: ["Húp rồi kkk", "Đen quá, gãy cầu", "Lộc lá quá anh em ơi", "Ra đảo rồi", "Biết ngay mà!", "Có tí lộc rồi"],
+        idle: ["Admin cho xin tí lộc", "Game uy tín quá", "Có ai thắng lớn chưa?", "Đang rình nổ hũ rồng"]
+    };
+
+    function addChatMessage(user, text) {
+        const box = document.getElementById('chat-messages');
+        const m = document.createElement('div');
+        const color = user === "BẠN" ? "#00ff90" : "gold";
+        m.innerHTML = `<b style="color:${color}">${user}:</b> <span style="color:white">${text}</span>`;
+        box.appendChild(m); box.scrollTop = box.scrollHeight;
+        if(box.children.length > 35) box.removeChild(box.firstChild);
+    }
+
+    function triggerBotChat(type) {
+        const name = botNames[Math.floor(Math.random() * botNames.length)];
+        const msg = chatData[type][Math.floor(Math.random() * chatData[type].length)];
+        addChatMessage(name, msg);
+    }
+
+    setInterval(() => { if(isBetting && Math.random() > 0.4) triggerBotChat('betting'); }, 3000);
+    setInterval(() => { if(!isBetting && !isNanTime && Math.random() > 0.7) triggerBotChat('idle'); }, 5000);
+
+    function initHistory() {
+        const box = document.getElementById('history-box');
+        for(let i=0; i<9; i++) addHistoryStone(Math.random() > 0.5 ? 'tai' : 'xiu');
+    }
+
+    function addHistoryStone(side) {
+        const box = document.getElementById('history-box');
+        const s = document.createElement('div');
+        s.className = `stone stone-${side}`;
+        s.innerText = side === 'tai' ? 'T' : 'X';
+        box.appendChild(s);
+        if(box.children.length > 15) box.removeChild(box.firstChild);
+    }
+
+    function updateUI() {
+        document.getElementById('coins').innerText = Math.floor(coins).toLocaleString();
+        document.getElementById('jackpot-value').innerText = Math.floor(jackpot).toLocaleString();
+        document.getElementById('user-tai').innerText = userBets.tai.toLocaleString();
+        document.getElementById('user-xiu').innerText = userBets.xiu.toLocaleString();
+        document.getElementById('total-tai').innerText = Math.floor(userBets.tai + botBets.tai).toLocaleString();
+        document.getElementById('total-xiu').innerText = Math.floor(userBets.xiu + botBets.xiu).toLocaleString();
+        document.getElementById('p-tai').innerText = botPlayers.tai + (userBets.tai > 0 ? 1 : 0);
+        document.getElementById('p-xiu').innerText = botPlayers.xiu + (userBets.xiu > 0 ? 1 : 0);
+    }
+
+    function startRound() {
+        isBetting = true; isNanTime = false; timer = 30;
+        userBets = { tai: 0, xiu: 0 }; botBets = { tai: 0, xiu: 0 };
+        userLateBets = { tai: 0, xiu: 0 }; 
+        botPlayers = { tai: 0, xiu: 0 };
+        document.getElementById('win-display').innerText = `Mời đặt!`;
+        document.getElementById('timer').style.display = 'block';
+        document.getElementById('bowl').style.opacity = '1';
+        document.getElementById('bowl').style.display = 'block';
+        document.querySelectorAll('.label').forEach(l => l.classList.remove('label-win-flash'));
+
+        const clock = setInterval(() => {
+            timer--;
+            if (timer > 0) {
+                let stepT = 60000000 + Math.random() * 40000000;
+                let stepX = stepT + (Math.random() * 20000000 - 10000000);
+                botBets.tai += stepT; botBets.xiu += stepX;
+                jackpot += (stepT + stepX) * 0.005;
+                
+                let remainingPlayers = 399 - (botPlayers.tai + botPlayers.xiu);
+                if (remainingPlayers > 0) {
+                    let newOnes = Math.floor(Math.random() * (remainingPlayers / timer * 2));
+                    let toTai = Math.floor(Math.random() * newOnes);
+                    botPlayers.tai += toTai;
+                    botPlayers.xiu += (newOnes - toTai);
+                }
+                document.getElementById('timer').innerText = timer;
+            } else {
+                clearInterval(clock);
+                isBetting = false;
+                handleBalancingAtZero(); // Cân cửa đồng bộ cho cả Bot và Người chơi
+                startNanPhase();
+            }
+            updateUI();
+        }, 1000);
+    }
+
+    function handleBalancingAtZero() {
+        let totalT = userBets.tai + botBets.tai;
+        let totalX = userBets.xiu + botBets.xiu;
+        let diff = Math.abs(totalT - totalX);
+        if (diff === 0) return;
+
+        let side = totalT > totalX ? 'tai' : 'xiu';
+
+        // 1. Trừ tiền của Bot trước
+        let botRefund = Math.min(botBets[side], diff);
+        botBets[side] -= botRefund;
+        diff -= botRefund;
+
+        // 2. Nếu vẫn lệch, trừ tiền đặt trễ của người chơi
+        if (diff > 0 && userLateBets[side] > 0) {
+            let userRefund = Math.min(userLateBets[side], diff);
+            coins += userRefund;
+            userBets[side] -= userRefund;
+            userLateBets[side] -= userRefund;
+            addChatMessage("HỆ THỐNG", `Cân cửa: Trả lại ${Math.floor(userRefund).toLocaleString()}`);
+        }
+    }
+
+    function startNanPhase() {
+        isNanTime = true; nanTimer = 5;
+        document.getElementById('timer').style.display = 'none';
+        if (isFirstRound) {
+            let val = Math.floor(Math.random() * 6) + 1;
+            results = [val, val, val];
+        } else {
+            results = [1,2,3].map(() => Math.floor(Math.random()*6)+1);
+        }
+        results.forEach((v, i) => renderDice(`dice${i+1}`, v));
+        const nanClock = setInterval(() => {
+            if (!isNanTime) { clearInterval(nanClock); return; }
+            nanTimer--;
+            if (nanTimer <= 0) {
+                clearInterval(nanClock);
+                document.getElementById('bowl').style.opacity = '0';
+                setTimeout(() => { document.getElementById('bowl').style.display = 'none'; }, 500);
+                finalizeResult();
+            }
+        }, 1000);
+    }
+
+    function finalizeResult() {
+        if(!isNanTime) return;
+        isNanTime = false;
+        const sum = results.reduce((a, b) => a + b, 0);
+        const winSide = sum >= 11 ? 'tai' : 'xiu';
+        const isTriple = (results[0] === results[1] && results[1] === results[2]);
+        
+        if (isTriple) {
+            if (isFirstRound && userBets[winSide] > 0) handleJackpotWin(winSide);
+            else if (!isFirstRound && Math.random() < 0.05) handleJackpotWin(winSide);
+        }
+        isFirstRound = false; 
+
+        document.getElementById(`label-${winSide}`).classList.add('label-win-flash');
+        addHistoryStone(winSide);
+        if (userBets[winSide] > 0) {
+            let winAmt = Math.floor(userBets[winSide] * 1.95);
+            coins += winAmt;
+            document.getElementById('win-display').innerText = `+${winAmt.toLocaleString()}`;
+        } else if (userBets.tai > 0 || userBets.xiu > 0) {
+            document.getElementById('win-display').innerText = `Thua cược`;
+        }
+        setTimeout(() => triggerBotChat('result'), 1000);
+        updateUI();
+        setTimeout(startRound, 4000);
+    }
+
+    function handleJackpotWin(side) {
+        let totalWinners = botPlayers[side] + (userBets[side] > 0 ? 1 : 0);
+        if (totalWinners <= 0) totalWinners = 1;
+        let share = Math.floor(jackpot / totalWinners);
+        addChatMessage("HỆ THỐNG", `🎉 NỔ HŨ RỒNG! ${totalWinners} người chia nhau hũ ${Math.floor(jackpot).toLocaleString()}!`);
+        if (userBets[side] > 0) {
+            coins += share;
+            addChatMessage("BẠN", `Nhận được phần hũ: +${share.toLocaleString()}`);
+        }
+        jackpot = 250000;
+        updateUI();
+    }
+
+    function renderDice(id, val) {
+        const el = document.getElementById(id); el.innerHTML = '';
+        const dots = {1:[[50,50]],2:[[25,25],[75,75]],3:[[25,25],[50,50],[75,75]],4:[[25,25],[25,75],[75,25],[75,75]],5:[[25,25],[25,75],[75,25],[75,75],[50,50]],6:[[25,25],[25,50],[25,75],[75,25],[75,50],[75,75]]};
+        dots[val].forEach(p => {
+            const d = document.createElement('div'); d.className = 'dot' + (val === 1 || val === 4 ? ' red' : '');
+            d.style.left = p[0] + '%'; d.style.top = p[1] + '%'; el.appendChild(d);
+        });
+    }
+
+    function placeBet(side) {
+        if (!isBetting || selectedValue === 0) return;
+        if (side === 'tai' && userBets.xiu > 0) return;
+        if (side === 'xiu' && userBets.tai > 0) return;
+        let amt = selectedValue === 'all' ? coins : selectedValue;
+        if (amt > coins || coins <= 0) return;
+        
+        coins -= amt;
+        userBets[side] += amt;
+        if (timer <= 10) userLateBets[side] += amt;
+        updateUI();
+    }
+
+    function selectChip(v, el) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active'); selectedValue = v;
+    }
+
+    function sendUserChat() {
+        const inp = document.getElementById('chat-input');
+        if(!inp.value.trim()) return;
+        addChatMessage("BẠN", inp.value); inp.value = "";
+    }
+
+    let isDrag = false, sx, sy;
+    const bowl = document.getElementById('bowl');
+    bowl.addEventListener('pointerdown', e => { if(isNanTime){ isDrag = true; sx=e.clientX; sy=e.clientY; bowl.setPointerCapture(e.pointerId); } });
+    bowl.addEventListener('pointermove', e => {
+        if(!isDrag) return;
+        let dx = e.clientX-sx, dy = e.clientY-sy;
+        bowl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        if(Math.sqrt(dx*dx+dy*dy) > 110) { isDrag = false; bowl.style.display = 'none'; finalizeResult(); }
+    });
+    bowl.addEventListener('pointerup', () => isDrag = false);
+
+    initHistory();
+    [1,2,3].forEach(i => renderDice(`dice${i}`, i));
+    updateUI();
+    startRound();
+</script>
+</body>
+</html>
